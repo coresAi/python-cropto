@@ -92,6 +92,17 @@ print(len(chains), chains[0]["name"], chains[0]["tvl"])
 uv run pytest
 ```
 
+## 部署到 Vercel
+
+仓库已包含 Vercel 所需配置，导入 GitHub 仓库后无需改设置即可部署：
+
+- `api/index.py`：Serverless Function 入口，导出 FastAPI 的 `app`
+- `requirements.txt`：Vercel Python 运行时依赖（`fastapi`、`httpx`）
+- `vercel.json`：把所有路径重写到 `/api/index`，`/chains`、`/health`、`/docs` 路径保持不变
+
+部署后访问 `https://<project>.vercel.app/chains`。注意 Vercel Serverless 环境无常驻内存，
+每次冷启动都会重新抓取页面（TTL 缓存仅在实例热的时候生效）。
+
 ## 注意
 
 数据来自第三方页面结构，若 DefiLlama 改版（不再使用 `__NEXT_DATA__`），解析会抛
