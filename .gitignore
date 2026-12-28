@@ -10,8 +10,3 @@ venv/
 .env.*
 dist/
 build/
-
-# EdgeOne Makers
-.edgeone/
-.env
-*.zip

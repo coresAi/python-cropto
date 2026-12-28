@@ -92,30 +92,6 @@ print(len(chains), chains[0]["name"], chains[0]["tvl"])
 uv run pytest
 ```
 
-## 部署到 EdgeOne Makers
-
-项目已适配 EdgeOne Makers 的 Python 云函数：
-
-- `cloud-functions/api/index.py`：自包含的 FastAPI 应用（与本地 `app/` 逻辑一致），部署后路由前缀为 `/api`，即线上访问 `/api/chains`、`/api/health`、`/api/docs`
-- `cloud-functions/requirements.txt`：云函数依赖 `fastapi`、`httpx`
-- `index.html`：简单的数据展示页，直接调用 `/api/chains`
-
-重新部署：
-
-```bash
-PAGES_SOURCE=skills edgeone makers deploy -n defillama-chains-api
-```
-
-部署后会输出带 `eo_token` 的访问链接（直接访问裸域名会 401，需要带令牌换取会话 Cookie）。
-
-⚠️ **实测限制**：EdgeOne Makers 免费版的运行环境无法访问 `defillama.com`：
-
-- Python 云函数容器没有公网出口（DNS 可解析，但直连报 `Network is unreachable`，`SCF_FRAME_PROXY_PORT` 只是内部调用代理）
-- V8 边缘函数可以 `fetch` 外网（`example.com`、`api.llama.fi` 正常），但访问 `defillama.com`、`r.jina.ai` 及常见公共页面代理均 504 超时
-
-因此线上 `/api/chains` 目前会返回 502；`/`、`/api/health`、`/api/docs` 正常。本地 `uv run uvicorn` 不受影响。
-要线上出数据，可换到有公网出口的托管（普通 VPS / 容器 / Cloudflare Workers 等），或在 EdgeOne 升级套餐后把函数地域改到能访问该域名的区域。
-
 ## 注意
 
 数据来自第三方页面结构，若 DefiLlama 改版（不再使用 `__NEXT_DATA__`），解析会抛
