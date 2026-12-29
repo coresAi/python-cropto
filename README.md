@@ -94,14 +94,16 @@ uv run pytest
 
 ## 部署到 Vercel
 
-仓库已包含 Vercel 所需配置，导入 GitHub 仓库后无需改设置即可部署：
+仓库已按 Vercel 原生 FastAPI 预设配置好，直接导入 GitHub 仓库即可：
 
-- `api/index.py`：Serverless Function 入口，导出 FastAPI 的 `app`
+- `pyproject.toml` 里的 `[tool.vercel] entrypoint = "app.main:app"` 指定入口
 - `requirements.txt`：Vercel Python 运行时依赖（`fastapi`、`httpx`）
-- `vercel.json`：把所有路径重写到 `/api/index`，`/chains`、`/health`、`/docs` 路径保持不变
+- `vercel.json`：仅设置函数 `maxDuration: 60`，**不要**加 catch-all rewrite（否则路径会被改写成 `/api/index` 导致 404）
+- 路径原样传给 FastAPI，`/chains`、`/health`、`/docs` 均直接可用
 
-部署后访问 `https://<project>.vercel.app/chains`。注意 Vercel Serverless 环境无常驻内存，
-每次冷启动都会重新抓取页面（TTL 缓存仅在实例热的时候生效）。
+线上地址：<https://python-cropto.vercel.app/chains>
+
+注意 Vercel Serverless 无常驻内存，冷启动时会重新抓取页面（TTL 缓存仅在实例热的时候生效）。
 
 ## 注意
 
